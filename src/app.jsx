@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useContext, createContext, useRef } from "react";
+import Respostas from "./respostas.jsx";
+import { TL_IDS } from "./respostas-data.js";
 
 const STORE_KEY = "centelha-al-fase2-v2";
 function loadStore() {
@@ -355,7 +357,8 @@ const ALL_IDS = [].concat(
   ELEG.map((x) => x[0]),
   PLANO.reduce((a, b) => a.concat(b.tasks.map((t) => t[0])), []),
   DOCS_A.map((x) => x[0]),
-  DOCS_B.map((x) => x[0])
+  DOCS_B.map((x) => x[0]),
+  TL_IDS
 );
 const Ctx = createContext(null);
 function Tag({ kind }) {
@@ -444,7 +447,7 @@ const TAB_INFO = {
   cronograma: ["Datas oficiais", "Todo o cronograma do item 11, com a etapa atual em destaque."],
   documentos: ["Documentos", "O que enviar agora e o que reunir para a contrata\xE7\xE3o."],
   anexos: ["Anexos e modelos", "Situa\xE7\xE3o dos anexos citados no edital e modelos de declara\xE7\xF5es e cartas para preencher e copiar."],
-  formulario: ["Formul\xE1rio da Fase 2", "Redija aqui os campos do item 4.2.2 e cole no sistema."],
+  formulario: ["Formul\xE1rio da Fase 2", "Linha do tempo at\xE9 o envio e, em seguida, as perguntas Flash que alimentam os campos oficiais."],
   informacoes: ["Informa\xE7\xF5es a levantar", "Onde est\xE1 a nota e o que reunir para cada campo."],
   orcamento: ["Or\xE7amento", "Regras de aplica\xE7\xE3o dos recursos e um rascunho que confere os limites."],
   organizacao: ["Organiza\xE7\xE3o", "Pastas, regras de trabalho e pap\xE9is da equipe."]
@@ -452,7 +455,7 @@ const TAB_INFO = {
 const ANEXOS = [
   { t: "Edital FAPEAL n\xBA 06/2026, 2\xAA Retifica\xE7\xE3o", st: "ok", pill: "Em m\xE3os", d: "O PDF do edital, com 24 p\xE1ginas, datado de 23/10/2026. Vale sempre o edital em caso de diverg\xEAncia (22.8).", ref: "22.8" },
   { t: "Anexo I: Termo de Outorga de Concess\xE3o da Subven\xE7\xE3o Econ\xF4mica", st: "warn", pill: "N\xE3o est\xE1 no PDF", d: "O item 14.10 cita este anexo, mas as 24 p\xE1ginas do edital terminam na assinatura, sem ele. O Termo \xE9 assinado na contrata\xE7\xE3o, at\xE9 26/05/2027. Pe\xE7a o modelo \xE0 FAPEAL pelo e-mail do programa.", ref: "14.10" },
-  { t: "Formul\xE1rio da Fase 2 (Projeto de Fomento)", st: "info", pill: "Dentro do sistema", d: "Fica no Sistema Centelha, com login. Os limites reais de caracteres s\xF3 aparecem l\xE1. A aba Formul\xE1rio desta p\xE1gina espelha os campos do item 4.2.2 para voc\xEA redigir antes e colar depois.", ref: "4.3, 4.5" },
+  { t: "Formul\xE1rio da Fase 2 (Projeto de Fomento)", st: "info", pill: "Dentro do sistema", d: "Fica no Sistema Centelha, com login. A aba Formul\xE1rio desta p\xE1gina espelha as dez abas do sistema, com as perguntas e os limites de caracteres, para voc\xEA redigir antes e colar depois.", ref: "4.3, 4.5" },
   { t: "Modelo de recurso administrativo", st: "soon", pill: "No HelpDesk", d: "Dispon\xEDvel na plataforma de HelpDesk, na op\xE7\xE3o Recursos Administrativos, com assinatura digital gov.br. Um \xFAnico recurso por fase.", ref: "13.3" },
   { t: "Formul\xE1rios-padr\xE3o de acompanhamento, altera\xE7\xE3o e presta\xE7\xE3o de contas", st: "soon", pill: "A FAPEAL envia", d: "Relat\xF3rios peri\xF3dicos, pedido de altera\xE7\xE3o ou remanejamento e Relat\xF3rio T\xE9cnico Final com Presta\xE7\xE3o de Contas. A FAPEAL disponibiliza durante ou ap\xF3s a contrata\xE7\xE3o, junto com o Manual de Presta\xE7\xE3o de Contas.", ref: "5.3.1, 16.1, 16.2.1, 17.3" },
   { t: "Resolu\xE7\xE3o FAPEAL n\xBA 200/2023", st: "ok", pill: "Link no edital", d: "Define os valores de di\xE1rias para a rubrica de di\xE1rias do or\xE7amento.", ref: "7.1 a", href: "https://www.fapeal.br/wp-content/uploads/2023/04/Resolucao-Fapeal-200-2023.pdf", hl: "Abrir a resolu\xE7\xE3o" },
@@ -584,20 +587,6 @@ function budgetText(rows) {
   const tc = used.reduce((a, r) => a + (Number(r.cp) || 0), 0);
   lines.push("Total: subven\xE7\xE3o " + brl(ts) + " | contrapartida " + brl(tc));
   return lines.join("\n");
-}
-function Formulario({ form, setForm, budget }) {
-  const get = (k) => form[k] || {};
-  const setF = (k, patch) => setForm((f) => Object.assign({}, f, { [k]: Object.assign({}, f[k] || {}, patch) }));
-  const filled = INFO.filter((s) => (get(s.k).text || "").trim().length > 0).length;
-  const all = INFO.map((s) => "## " + s.k + ") " + s.t + "\n" + ((get(s.k).text || "").trim() || "[a preencher]")).join("\n\n");
-  const hasEx = budget.some((r) => r.ex);
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("section", { className: "card accent" }, /* @__PURE__ */ React.createElement("div", { className: "form-top" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", null, filled, " de ", INFO.length, " campos com texto"), /* @__PURE__ */ React.createElement("p", { className: "lede" }, "Os campos seguem o item 4.2.2 do edital, na ordem do formul\xE1rio. Os limites de caracteres do sistema s\xF3 aparecem l\xE1: informe cada um no campo ao lado do contador. Os textos ficam salvos s\xF3 neste navegador, ent\xE3o copie tudo para o seu documento mestre de vez em quando. O PDF de apoio (campo m) \xE9 opcional e vai direto no sistema.")), /* @__PURE__ */ React.createElement(CopyBtn, { text: all, label: "Copiar tudo" }))), /* @__PURE__ */ React.createElement("div", { className: "fld-list" }, INFO.map((s) => {
-    const f = get(s.k);
-    const text = f.text || "";
-    const lim = parseInt(f.limit, 10) || 0;
-    const over = lim && text.length > lim;
-    return /* @__PURE__ */ React.createElement("article", { className: "card fld" + (f.done ? " ready" : ""), key: s.k }, /* @__PURE__ */ React.createElement("header", null, /* @__PURE__ */ React.createElement("span", { className: "info-k" }, s.k), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", null, s.t), /* @__PURE__ */ React.createElement("div", { className: "info-m" }, /* @__PURE__ */ React.createElement("span", null, s.crit), " ", /* @__PURE__ */ React.createElement(Ref, null, s.ref)))), /* @__PURE__ */ React.createElement("p", { className: "info-p" }, s.pede), /* @__PURE__ */ React.createElement("details", null, /* @__PURE__ */ React.createElement("summary", null, "O que incluir neste campo"), /* @__PURE__ */ React.createElement("ul", null, s.levantar.map((l, i) => /* @__PURE__ */ React.createElement("li", { key: i }, l)))), s.k === "l" ? /* @__PURE__ */ React.createElement("input", { id: "f-" + s.k, className: "txt", type: "url", inputMode: "url", placeholder: "https://youtu.be/... (N\xE3o Listado ou P\xFAblico) ou link do Vimeo", "aria-label": s.t, value: text, onChange: (e) => setF(s.k, { text: e.target.value }) }) : /* @__PURE__ */ React.createElement("textarea", { id: "f-" + s.k, className: "txt", rows: s.k === "k" ? 5 : 8, placeholder: "Escreva aqui o texto deste campo.", "aria-label": s.t, value: text, onChange: (e) => setF(s.k, { text: e.target.value }) }), /* @__PURE__ */ React.createElement("div", { className: "fld-bar" }, s.k !== "l" ? /* @__PURE__ */ React.createElement("span", { className: "count-ch" + (over ? " over" : "") }, text.length, lim ? " de " + lim : "", " caracteres") : /* @__PURE__ */ React.createElement("span", null), s.k !== "l" ? /* @__PURE__ */ React.createElement("label", { className: "lim", htmlFor: "lim-" + s.k }, "Limite do sistema", /* @__PURE__ */ React.createElement("input", { id: "lim-" + s.k, type: "number", min: "0", inputMode: "numeric", value: f.limit || "", onChange: (e) => setF(s.k, { limit: e.target.value }) })) : null, /* @__PURE__ */ React.createElement("label", { className: "ready-c", htmlFor: "rd-" + s.k }, /* @__PURE__ */ React.createElement("input", { id: "rd-" + s.k, type: "checkbox", checked: !!f.done, onChange: () => setF(s.k, { done: !f.done }) }), "Pronto para colar")), /* @__PURE__ */ React.createElement("div", { className: "btns" }, /* @__PURE__ */ React.createElement(CopyBtn, { text, label: "Copiar campo", ghost: true }), s.k === "h" ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn ghost", disabled: hasEx, title: hasEx ? "Substitua as linhas de exemplo na aba Or\xE7amento antes de inserir" : "", onClick: () => setF("h", { text: (text ? text + "\n\n" : "") + budgetText(budget) }) }, "Inserir or\xE7amento da aba Or\xE7amento") : null), s.k === "h" && hasEx ? /* @__PURE__ */ React.createElement("p", { className: "note" }, "A tabela da aba Or\xE7amento ainda tem linhas de exemplo. Preencha com seus valores para poder inserir.") : null);
-  })));
 }
 function Progress() {
   const { checks } = useContext(Ctx);
@@ -1036,7 +1025,8 @@ function App() {
   const initial = useMemo(loadStore, []);
   const [checks, setChecks] = useState(initial.checks || {});
   const [budget, setBudget] = useState(initial.budget || EX_BUDGET);
-  const [form, setForm] = useState(initial.form || {});
+  const [flash, setFlash] = useState(initial.flash || {});
+  const [fields, setFields] = useState(initial.fields || {});
   const [p, setP] = useState({ cidade: "Maceió", horas: "20" });
   const [doc, setDoc] = useState(null);
   const [menu, setMenu] = useState(false);
@@ -1061,8 +1051,8 @@ function App() {
     return () => window.removeEventListener("hashchange", f);
   }, []);
   useEffect(() => {
-    saveStore({ checks, budget, form });
-  }, [checks, budget, form]);
+    saveStore({ checks, budget, flash, fields });
+  }, [checks, budget, flash, fields]);
   useEffect(() => {
     try {
       const el = document.getElementById("tab-" + tab);
@@ -1110,7 +1100,8 @@ function App() {
   const resetAll = () => {
     setChecks({});
     setBudget(EX_BUDGET);
-    setForm({});
+    setFlash({});
+    setFields({});
     setAskReset(false);
     setMenu(false);
     try {
@@ -1119,7 +1110,7 @@ function App() {
     setMsg("Página redefinida.");
   };
   const exportAll = () => {
-    downloadJson({ app: "centelha-al-fase2", v: 1, checks, budget, form }, "centelha-progresso.json");
+    downloadJson({ app: "centelha-al-fase2", v: 2, checks, budget, flash, fields }, "centelha-progresso.json");
     setMenu(false);
     setMsg("Progresso exportado.");
   };
@@ -1134,7 +1125,8 @@ function App() {
         if (!o || o.app !== "centelha-al-fase2" || typeof o.checks !== "object") throw new Error("formato");
         setChecks(o.checks || {});
         if (Array.isArray(o.budget)) setBudget(o.budget);
-        if (o.form && typeof o.form === "object") setForm(o.form);
+        if (o.flash && typeof o.flash === "object") setFlash(o.flash);
+        if (o.fields && typeof o.fields === "object") setFields(o.fields);
         setMsg("Progresso importado.");
       } catch (err) {
         setMsg("Arquivo não reconhecido. Use um arquivo exportado por esta página.");
@@ -1199,7 +1191,7 @@ function App() {
               </button>
               {askReset ? (
                 <div className="reset-row">
-                  <span>Apagar marcações, orçamento e formulário?</span>
+                  <span>Apagar marcações, orçamento e respostas?</span>
                   <button type="button" className="btn" onClick={resetAll}>
                     Sim, apagar
                   </button>
@@ -1239,7 +1231,7 @@ function App() {
           {tab === "cronograma" && <Cronograma />}
           {tab === "documentos" && <Documentos />}
           {tab === "anexos" && <Anexos />}
-          {tab === "formulario" && <Formulario form={form} setForm={setForm} budget={budget} />}
+          {tab === "formulario" && <Respostas Ctx={Ctx} Check={Check} Tag={Tag} CopyBtn={CopyBtn} flash={flash} setFlash={setFlash} fields={fields} setFields={setFields} />}
           {tab === "informacoes" && <Informacoes />}
           {tab === "orcamento" && <Orcamento budget={budget} setBudget={setBudget} />}
           {tab === "organizacao" && <Organizacao />}
