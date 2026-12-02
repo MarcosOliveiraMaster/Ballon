@@ -1,5 +1,6 @@
 import React, { useState, useContext } from "react";
 import { TL, FLASH, FLASH_GROUPS, FLASH_MAX, SYS } from "./respostas-data.js";
+import { CronoBuilder, OrcBuilder } from "./planos.jsx";
 
 /* Recebe o contexto e os componentes comuns do app por props, para evitar import circular. */
 
@@ -31,7 +32,7 @@ function compose(item, flash) {
   return parts.join("\n\n");
 }
 
-function Timeline({ Check, Tag, checks, go }) {
+export function Timeline({ Check, Tag, checks, go }) {
   const today = new Date();
   const iso = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
   return (
@@ -75,7 +76,7 @@ function Timeline({ Check, Tag, checks, go }) {
         })}
       </div>
       <p className="note">
-        As marcações ficam salvas só neste navegador. Para os campos de cada aba, vá em <button type="button" className="linklike" onClick={() => go("formulario", "perguntas")}>Perguntas e campos</button>.
+        As marcações ficam salvas só neste navegador. Para os campos de cada aba, vá em <button type="button" className="linklike" onClick={() => go("perguntas")}>Perguntas e campos</button>.
       </p>
     </>
   );
@@ -143,7 +144,7 @@ function FlashBlock({ flash, setFlash }) {
   );
 }
 
-function FieldItem({ item, flash, fields, setField, go, CopyBtn }) {
+function FieldItem({ item, flash, fields, setField, go, CopyBtn, plan }) {
   const f = fields[item.id] || {};
   const text = f.text || "";
   const lim = item.limit || 0;
@@ -248,12 +249,8 @@ function FieldItem({ item, flash, fields, setField, go, CopyBtn }) {
               Feito no sistema
             </label>
           </div>
-          {item.action === "orcamento" ? (
-            <div className="btns"><button type="button" className="btn ghost" onClick={() => go("orcamento")}>Abrir a aba Orçamento</button></div>
-          ) : null}
-          {item.action === "declaracao" ? (
-            <div className="btns"><button type="button" className="btn ghost" onClick={() => go("anexos")}>Abrir modelos de declaração</button></div>
-          ) : null}
+          {item.action === "orcamento" ? <OrcBuilder orc={plan.orc} setOrc={plan.setOrc} /> : null}
+          {item.action === "crono" ? <CronoBuilder crono={plan.crono} setCrono={plan.setCrono} /> : null}
         </>
       ) : null}
 
@@ -273,7 +270,7 @@ function FieldItem({ item, flash, fields, setField, go, CopyBtn }) {
   );
 }
 
-function Fields({ flash, fields, setField, go, CopyBtn }) {
+function Fields({ flash, fields, setField, go, CopyBtn, plan }) {
   const textItems = SYS.reduce((a, t) => a.concat(t.items.filter((i) => i.type === "text")), []);
   const filled = textItems.filter((i) => ((fields[i.id] || {}).text || "").trim()).length;
   const all = SYS.map((t) => {
@@ -309,7 +306,7 @@ function Fields({ flash, fields, setField, go, CopyBtn }) {
       {SYS.filter((t) => t.k === open).map((t) => (
         <div className="fld-list" key={t.k}>
           {t.items.map((it) => (
-            <FieldItem key={it.id} item={it} flash={flash} fields={fields} setField={setField} go={go} CopyBtn={CopyBtn} />
+            <FieldItem key={it.id} item={it} flash={flash} fields={fields} setField={setField} go={go} CopyBtn={CopyBtn} plan={plan} />
           ))}
         </div>
       ))}
@@ -317,38 +314,13 @@ function Fields({ flash, fields, setField, go, CopyBtn }) {
   );
 }
 
-export default function Respostas({ Ctx, Check, Tag, CopyBtn, flash, setFlash, fields, setFields }) {
-  const { checks, go } = useContext(Ctx);
-  const readSec = () => (location.hash.indexOf("perguntas") > -1 ? "perguntas" : "tempo");
-  const [sec, setSec] = useState(readSec);
+export default function Respostas({ Ctx, CopyBtn, flash, setFlash, fields, setFields, plan }) {
+  const { go } = useContext(Ctx);
   const setField = (id, patch) => setFields((f) => Object.assign({}, f, { [id]: Object.assign({}, f[id] || {}, patch) }));
-  const flashDone = Object.keys(FLASH).filter((k) => (flash[k] || "").trim()).length;
-  const pick = (s) => {
-    setSec(s);
-    try { window.scrollTo({ top: 0 }); } catch (e) {}
-  };
-  const goSec = (id, s) => {
-    if (s) pick(s);
-    else go(id);
-  };
   return (
     <>
-      <div className="seg" role="tablist" aria-label="Seções do formulário">
-        <button type="button" role="tab" aria-selected={sec === "tempo"} className={"seg-b" + (sec === "tempo" ? " on" : "")} onClick={() => pick("tempo")}>
-          <span className="seg-n">1</span> Linha do tempo e atividades
-        </button>
-        <button type="button" role="tab" aria-selected={sec === "perguntas"} className={"seg-b" + (sec === "perguntas" ? " on" : "")} onClick={() => pick("perguntas")}>
-          <span className="seg-n">2</span> Perguntas e campos <span className="pill">{flashDone}/20</span>
-        </button>
-      </div>
-      {sec === "tempo" ? (
-        <Timeline Check={Check} Tag={Tag} checks={checks} go={goSec} />
-      ) : (
-        <>
-          <FlashBlock flash={flash} setFlash={setFlash} />
-          <Fields flash={flash} fields={fields} setField={setField} go={go} CopyBtn={CopyBtn} />
-        </>
-      )}
+      <FlashBlock flash={flash} setFlash={setFlash} />
+      <Fields flash={flash} fields={fields} setField={setField} go={go} CopyBtn={CopyBtn} plan={plan} />
     </>
   );
 }

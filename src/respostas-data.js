@@ -156,7 +156,7 @@ export const SYS = [
       { id: "equipeTec", type: "text", t: "Domínio da tecnologia", q: "Existem conhecimentos-chave, tecnologias de suporte ou know-how essenciais para o sucesso da solução?", hint: "Descreva os fatores essenciais de domínio tecnológico e as parcerias já firmadas.", limit: 500, from: [["F20", "conhecimento e parcerias"], ["F11", "profissionais"]] },
       { id: "equipeDesc", type: "text", t: "Constituição da equipe executora", q: "A equipe executora domina plenamente as tecnologias necessárias?", hint: "Descreva como a equipe está constituída, em ordem de relevância, com sócios, colaboradores e parcerias.", limit: 500, from: [["F19", "equipe e funções"]] },
       { id: "equipeBolsista", type: "select", t: "Colaborador bolsista", q: "O projeto precisará de um colaborador bolsista para dar suporte ao desenvolvimento?", opts: [["nao", "Não", ""], ["sim", "Sim", ""]], from: [["F11", "profissionais"]] },
-      { id: "equipeMembros", type: "note", t: "Membros da equipe", text: "Até 5 membros, contando com o proponente, todos cadastrados no sistema. Para cada um: CPF ou passaporte, e-mail, formação, posição no projeto e principais atividades (até 1000 caracteres). Cada membro também precisa da declaração individual assinada. Os dados pessoais não ficam nesta página.", from: [["F19", "equipe e funções"]], action: "declaracao" }
+      { id: "equipeMembros", type: "note", t: "Membros da equipe", text: "Até 5 membros, contando com o proponente, todos cadastrados no sistema. Para cada um: CPF ou passaporte, e-mail, formação, posição no projeto e principais atividades (até 1000 caracteres). Os dados pessoais não ficam nesta página.", from: [["F19", "equipe e funções"]] }
     ]
   },
   {

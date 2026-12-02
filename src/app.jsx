@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useContext, createContext, useRef } from "react";
-import Respostas from "./respostas.jsx";
+import Respostas, { Timeline } from "./respostas.jsx";
+import { CRONO_INICIAL, ORC_INICIAL } from "./planos.jsx";
 import { TL_IDS } from "./respostas-data.js";
 
 const STORE_KEY = "centelha-al-fase2-v2";
@@ -268,16 +269,6 @@ const INFO = [
     organizar: "Roteiro na pasta do v\xEDdeo. Divis\xE3o sugerida: problema 30 s, solu\xE7\xE3o e demonstra\xE7\xE3o 60 s, mercado e tra\xE7\xE3o 30 s, equipe 30 s, pedido e uso da verba 30 s."
   }
 ];
-const RUBRICAS = [
-  ["a", "Di\xE1rias da equipe (Res. FAPEAL 200/2023)"],
-  ["b", "Passagens nacionais da equipe"],
-  ["c", "Material de consumo, inclui software"],
-  ["d", "Servi\xE7os de terceiros, registro de PI, consultoria, marketing"],
-  ["e", "Loca\xE7\xE3o de espa\xE7o ou incubadora (pr\xE9-incuba\xE7\xE3o)"],
-  ["f", "Equipamentos e material permanente"],
-  ["g", "Pr\xF3-labore de s\xF3cios da equipe"],
-  ["h", "Contabilidade"]
-];
 const NAO_FIN = [
   "Itens que n\xE3o t\xEAm rela\xE7\xE3o com o projeto",
   "Obras e constru\xE7\xE3o civil",
@@ -286,14 +277,6 @@ const NAO_FIN = [
   "Pagamento a servidor p\xFAblico ou empregado de estatal",
   "Sal\xE1rios, estagi\xE1rios e outras remunera\xE7\xF5es (pr\xF3-labore \xE9 exce\xE7\xE3o)",
   "Multas e encargos sociais (exceto os do pr\xF3-labore)"
-];
-const EX_BUDGET = [
-  { id: 1, rub: "d", desc: "Desenvolvimento de m\xF3dulo por terceiros", sub: 3e4, cp: 0, ex: true },
-  { id: 2, rub: "g", desc: "Pr\xF3-labore de s\xF3cios, 12 parcelas iguais", sub: 18e3, cp: 0, ex: true },
-  { id: 3, rub: "f", desc: "Notebooks da equipe", sub: 12e3, cp: 0, ex: true },
-  { id: 4, rub: "c", desc: "Licen\xE7as de software", sub: 8e3, cp: 0, ex: true },
-  { id: 5, rub: "h", desc: "Contabilidade", sub: 4e3, cp: 0, ex: true },
-  { id: 6, rub: "d", desc: "An\xFAncios de lan\xE7amento", sub: 0, cp: 4e3, ex: true }
 ];
 const TREE = [
   "Centelha-AL_Fase2/",
@@ -343,16 +326,16 @@ const PAPEIS = [
 ];
 const TABS = [
   ["resumo", "In\xEDcio"],
+  ["tempo", "Linha do tempo"],
   ["plano", "Plano at\xE9 04/12"],
   ["cronograma", "Datas oficiais"],
   ["documentos", "Documentos"],
-  ["anexos", "Anexos e modelos"],
-  ["formulario", "Formul\xE1rio"],
-  ["informacoes", "Informa\xE7\xF5es"],
-  ["orcamento", "Or\xE7amento"],
+  ["informacoes", "Nota e crit\xE9rios"],
+  ["orcamento", "Regras do or\xE7amento"],
   ["organizacao", "Organiza\xE7\xE3o"]
 ];
-const MODELO = { da5: 1, da6: 1, db_k: 1, db_l: 1, db_m: 1, db_n: 1, db_o: 1 };
+const PERGUNTAS = "perguntas";
+const ROUTES = TABS.map((t) => t[0]).concat([PERGUNTAS]);
 const ALL_IDS = [].concat(
   ELEG.map((x) => x[0]),
   PLANO.reduce((a, b) => a.concat(b.tasks.map((t) => t[0])), []),
@@ -402,30 +385,13 @@ function Cronograma() {
   })), /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, "Depois da aprova\xE7\xE3o ", /* @__PURE__ */ React.createElement(Tag, { kind: "edital" })), /* @__PURE__ */ React.createElement("ul", { className: "plain" }, DEPOIS.map((x, i) => /* @__PURE__ */ React.createElement("li", { key: i }, x)))));
 }
 function Documentos() {
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, "Para enviar a Fase 2, at\xE9 04/12/2026 ", /* @__PURE__ */ React.createElement(Tag, { kind: "edital" })), /* @__PURE__ */ React.createElement("div", { className: "checks" }, DOCS_A.map((d) => /* @__PURE__ */ React.createElement(Check, { key: d[0], id: d[0], sub: d[2], refs: d[3], extra: MODELO[d[0]] ? /* @__PURE__ */ React.createElement(ModelBtn, { id: d[0] }) : null }, d[1])))), /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, "Para contratar, depois do resultado final ", /* @__PURE__ */ React.createElement(Tag, { kind: "edital" })), /* @__PURE__ */ React.createElement("div", { className: "callout" }, /* @__PURE__ */ React.createElement("strong", null, "Regras de envio (14.2, 14.3)."), " Um \xFAnico e-mail para centelha.alagoas@gmail.com, com um PDF por documento, cada arquivo nomeado conforme as letras 14.1-a a 14.1-o. Prazo: at\xE9 26/03/2027. Se passar, a vaga vai para um suplente. Certid\xF5es t\xEAm validade, ent\xE3o emita perto da data de envio. Aus\xEAncia de qualquer documento ou inadimpl\xEAncia com \xF3rg\xE3o p\xFAblico impede a contrata\xE7\xE3o (14.4)."), /* @__PURE__ */ React.createElement("div", { className: "checks" }, DOCS_B.map((d) => /* @__PURE__ */ React.createElement(Check, { key: d[0], id: d[0], sub: "Onde obter: " + d[3] + ". Arquivo sugerido: " + d[4], refs: "14.1 " + d[1], extra: MODELO[d[0]] ? /* @__PURE__ */ React.createElement(ModelBtn, { id: d[0] }) : null }, /* @__PURE__ */ React.createElement("strong", { className: "letter" }, d[1]), " ", d[2])))));
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, "Para enviar a Fase 2, at\xE9 04/12/2026 ", /* @__PURE__ */ React.createElement(Tag, { kind: "edital" })), /* @__PURE__ */ React.createElement("div", { className: "checks" }, DOCS_A.map((d) => /* @__PURE__ */ React.createElement(Check, { key: d[0], id: d[0], sub: d[2], refs: d[3] }, d[1])))), /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, "Para contratar, depois do resultado final ", /* @__PURE__ */ React.createElement(Tag, { kind: "edital" })), /* @__PURE__ */ React.createElement("div", { className: "callout" }, /* @__PURE__ */ React.createElement("strong", null, "Regras de envio (14.2, 14.3)."), " Um \xFAnico e-mail para centelha.alagoas@gmail.com, com um PDF por documento, cada arquivo nomeado conforme as letras 14.1-a a 14.1-o. Prazo: at\xE9 26/03/2027. Se passar, a vaga vai para um suplente. Certid\xF5es t\xEAm validade, ent\xE3o emita perto da data de envio. Aus\xEAncia de qualquer documento ou inadimpl\xEAncia com \xF3rg\xE3o p\xFAblico impede a contrata\xE7\xE3o (14.4)."), /* @__PURE__ */ React.createElement("div", { className: "checks" }, DOCS_B.map((d) => /* @__PURE__ */ React.createElement(Check, { key: d[0], id: d[0], sub: "Onde obter: " + d[3] + ". Arquivo sugerido: " + d[4], refs: "14.1 " + d[1] }, /* @__PURE__ */ React.createElement("strong", { className: "letter" }, d[1]), " ", d[2])))));
 }
 function Informacoes() {
   return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, "Onde est\xE1 a nota da Fase 2 ", /* @__PURE__ */ React.createElement(Tag, { kind: "edital" })), /* @__PURE__ */ React.createElement("p", { className: "lede" }, "Nota Fase 2 = (S + M + E + 2\xD7CP + I) / 6. Convertida em peso por crit\xE9rio, cronograma e or\xE7amento somam cerca de 27% da nota. A nota final \xE9 a m\xE9dia entre Fase 1 e Fase 2, e a Fase 1 j\xE1 est\xE1 fechada. Valores arredondados."), /* @__PURE__ */ React.createElement("div", { className: "bars" }, PESOS.map((p) => /* @__PURE__ */ React.createElement("div", { className: "bar" + (p[3] ? " hi" : ""), key: p[1] }, /* @__PURE__ */ React.createElement("div", { className: "bar-l" }, /* @__PURE__ */ React.createElement("span", { className: "bar-c" }, p[1]), " ", p[0]), /* @__PURE__ */ React.createElement("div", { className: "bar-t", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("div", { className: "bar-f", style: { width: p[2] / 13.3 * 100 + "%" } })), /* @__PURE__ */ React.createElement("div", { className: "bar-v" }, String(p[2]).replace(".", ","), "%")))), /* @__PURE__ */ React.createElement("div", { className: "callout warn" }, /* @__PURE__ */ React.createElement("strong", null, "Corte eliminat\xF3rio."), " Consist\xEAncia da Proposta (CP) abaixo de 2 elimina. CP = (MN + 2\xD7CF + 2\xD7O) / 5, ou seja, o cronograma e o or\xE7amento mandam nela. A associa\xE7\xE3o entre campos do formul\xE1rio e crit\xE9rios nesta aba \xE9 leitura do texto do edital, que lista as duas coisas em itens separados (4.2.2 e 10.2).")), /* @__PURE__ */ React.createElement("div", { className: "info-grid" }, INFO.map((s) => /* @__PURE__ */ React.createElement("article", { className: "info", key: s.k }, /* @__PURE__ */ React.createElement("header", null, /* @__PURE__ */ React.createElement("span", { className: "info-k" }, s.k), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", null, s.t), /* @__PURE__ */ React.createElement("div", { className: "info-m" }, /* @__PURE__ */ React.createElement("span", null, s.crit), " ", /* @__PURE__ */ React.createElement(Ref, null, s.ref)))), /* @__PURE__ */ React.createElement("p", { className: "info-p" }, s.pede), /* @__PURE__ */ React.createElement("h4", null, "Levantar"), /* @__PURE__ */ React.createElement("ul", null, s.levantar.map((l, i) => /* @__PURE__ */ React.createElement("li", { key: i }, l))), /* @__PURE__ */ React.createElement("h4", null, "Organizar ", /* @__PURE__ */ React.createElement(Tag, { kind: "sugestao" })), /* @__PURE__ */ React.createElement("p", null, s.organizar)))));
 }
-function Orcamento({ budget, setBudget }) {
-  const rows = budget;
-  const totSub = rows.reduce((a, r) => a + (Number(r.sub) || 0), 0);
-  const totCp = rows.reduce((a, r) => a + (Number(r.cp) || 0), 0);
-  const total = totSub + totCp;
-  const pro = rows.filter((r) => r.rub === "g").reduce((a, r) => a + (Number(r.sub) || 0) + (Number(r.cp) || 0), 0);
-  const cpMin = totSub * 0.05;
-  const proMax = total * 0.3;
-  const checks = [
-    [totSub <= 8e4, "Subven\xE7\xE3o at\xE9 R$ 80.000", brl(totSub) + " de R$ 80.000 (5.4)"],
-    [totCp >= cpMin, "Contrapartida de pelo menos 5% da subven\xE7\xE3o", brl(totCp) + " para um m\xEDnimo de " + brl(cpMin) + " (5.3)"],
-    [pro <= proMax, "Pr\xF3-labore at\xE9 30% do valor total do projeto", brl(pro) + " para um m\xE1ximo de " + brl(proMax) + " (7.1 g)"]
-  ];
-  const hasEx = rows.some((r) => r.ex);
-  const upd = (id, k, v) => setBudget(rows.map((r) => r.id === id ? Object.assign({}, r, { [k]: v, ex: false }) : r));
-  const del = (id) => setBudget(rows.filter((r) => r.id !== id));
-  const add = () => setBudget(rows.concat([{ id: Date.now(), rub: "d", desc: "", sub: 0, cp: 0, ex: false }]));
-  const clear = () => setBudget([{ id: Date.now(), rub: "d", desc: "", sub: 0, cp: 0, ex: false }]);
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("section", { className: "facts", "aria-label": "Refer\xEAncia para R$ 80.000" }, /* @__PURE__ */ React.createElement("div", { className: "fact" }, /* @__PURE__ */ React.createElement("div", { className: "fact-l" }, "Subven\xE7\xE3o m\xE1xima"), /* @__PURE__ */ React.createElement("div", { className: "fact-v" }, brl(8e4)), /* @__PURE__ */ React.createElement("div", { className: "fact-s" }, "Acima disso a proposta \xE9 eliminada")), /* @__PURE__ */ React.createElement("div", { className: "fact" }, /* @__PURE__ */ React.createElement("div", { className: "fact-l" }, "Contrapartida m\xEDnima"), /* @__PURE__ */ React.createElement("div", { className: "fact-v" }, brl(4e3)), /* @__PURE__ */ React.createElement("div", { className: "fact-s" }, "5% de R$ 80.000, antes de cada parcela")), /* @__PURE__ */ React.createElement("div", { className: "fact" }, /* @__PURE__ */ React.createElement("div", { className: "fact-l" }, "Teto de pr\xF3-labore"), /* @__PURE__ */ React.createElement("div", { className: "fact-v" }, brl(25200)), /* @__PURE__ */ React.createElement("div", { className: "fact-s" }, "30% de R$ 84.000, se o total do projeto for subven\xE7\xE3o mais contrapartida")), /* @__PURE__ */ React.createElement("div", { className: "fact" }, /* @__PURE__ */ React.createElement("div", { className: "fact-l" }, "Bolsas CNPq"), /* @__PURE__ */ React.createElement("div", { className: "fact-v" }, "at\xE9 R$ 50.000"), /* @__PURE__ */ React.createElement("div", { className: "fact-s" }, "Fora do teto de R$ 80.000"))), /* @__PURE__ */ React.createElement("div", { className: "cols" }, /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, "Regras que mexem no or\xE7amento ", /* @__PURE__ */ React.createElement(Tag, { kind: "edital" })), /* @__PURE__ */ React.createElement("ul", { className: "plain" }, /* @__PURE__ */ React.createElement("li", null, "Contrapartida em dinheiro, gasta no projeto, depositada em conta exclusiva antes de cada parcela. ", /* @__PURE__ */ React.createElement(Ref, null, "5.3")), /* @__PURE__ */ React.createElement("li", null, "S\xF3 valem despesas feitas depois do Termo de Outorga e do recebimento da subven\xE7\xE3o. ", /* @__PURE__ */ React.createElement(Ref, null, "7.3")), /* @__PURE__ */ React.createElement("li", null, "Pr\xF3-labore: s\xF3 s\xF3cios da equipe, parcelas mensais iguais por at\xE9 12 meses. ", /* @__PURE__ */ React.createElement(Ref, null, "7.1 g")), /* @__PURE__ */ React.createElement("li", null, "S\xF3cio que recebe pr\xF3-labore n\xE3o pode receber bolsa CNPq. ", /* @__PURE__ */ React.createElement(Ref, null, "7.2")), /* @__PURE__ */ React.createElement("li", null, "Membro da equipe n\xE3o pode ser pago como prestador de servi\xE7o com recurso do projeto. ", /* @__PURE__ */ React.createElement(Ref, null, "3.1.3.1")), /* @__PURE__ */ React.createElement("li", null, "Item n\xE3o financi\xE1vel no or\xE7amento pode ser cortado antes da contrata\xE7\xE3o, e o valor sai da subven\xE7\xE3o. ", /* @__PURE__ */ React.createElement(Ref, null, "14.6")), /* @__PURE__ */ React.createElement("li", null, "Bolsas DTI, EV e SET seguem a Portaria CNPq 2.262/2025. ", /* @__PURE__ */ React.createElement(Ref, null, "6")), /* @__PURE__ */ React.createElement("li", null, 'O edital n\xE3o define "valor total do projeto" para o limite de 30%. Esta p\xE1gina usa subven\xE7\xE3o mais contrapartida. Confirme com a FAPEAL.'))), /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, "N\xE3o financi\xE1vel ", /* @__PURE__ */ React.createElement(Tag, { kind: "edital" })), /* @__PURE__ */ React.createElement("ul", { className: "plain" }, NAO_FIN.map((x, i) => /* @__PURE__ */ React.createElement("li", { key: i }, x))), /* @__PURE__ */ React.createElement("p", { className: "note" }, "Item 8.1."))), /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, "Rascunho do or\xE7amento ", /* @__PURE__ */ React.createElement(Tag, { kind: "sugestao" })), hasEx ? /* @__PURE__ */ React.createElement("div", { className: "callout warn" }, "As linhas abaixo s\xE3o exemplos. Substitua pelos seus valores ou limpe a tabela. Edite qualquer c\xE9lula e a linha deixa de ser exemplo.") : null, /* @__PURE__ */ React.createElement("div", { className: "verdicts" }, checks.map((c, i) => /* @__PURE__ */ React.createElement("div", { className: "verdict " + (c[0] ? "ok" : "crit"), key: i }, /* @__PURE__ */ React.createElement("span", { className: "pill" }, c[0] ? "Dentro" : "Fora"), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("strong", null, c[1]), /* @__PURE__ */ React.createElement("span", null, c[2]))))), /* @__PURE__ */ React.createElement("div", { className: "tbl-wrap" }, /* @__PURE__ */ React.createElement("table", { className: "budget" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Rubrica (7.1)"), /* @__PURE__ */ React.createElement("th", null, "Descri\xE7\xE3o"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Subven\xE7\xE3o"), /* @__PURE__ */ React.createElement("th", { className: "num" }, "Contrapartida"), /* @__PURE__ */ React.createElement("th", null, /* @__PURE__ */ React.createElement("span", { className: "sr" }, "Remover")))), /* @__PURE__ */ React.createElement("tbody", null, rows.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r.id, className: r.ex ? "ex" : "" }, /* @__PURE__ */ React.createElement("td", { "data-l": "Rubrica (7.1)" }, /* @__PURE__ */ React.createElement("select", { id: "rub-" + r.id, "aria-label": "Rubrica", value: r.rub, onChange: (e) => upd(r.id, "rub", e.target.value) }, RUBRICAS.map((o) => /* @__PURE__ */ React.createElement("option", { key: o[0], value: o[0] }, o[0], ") ", o[1])))), /* @__PURE__ */ React.createElement("td", { "data-l": "Descri\xE7\xE3o" }, /* @__PURE__ */ React.createElement("input", { id: "desc-" + r.id, "aria-label": "Descri\xE7\xE3o", type: "text", value: r.desc, placeholder: "Atividade que justifica o gasto", onChange: (e) => upd(r.id, "desc", e.target.value) })), /* @__PURE__ */ React.createElement("td", { className: "num", "data-l": "Subven\xE7\xE3o" }, /* @__PURE__ */ React.createElement("input", { id: "sub-" + r.id, "aria-label": "Valor de subven\xE7\xE3o", type: "number", min: "0", step: "100", value: r.sub || "", onChange: (e) => upd(r.id, "sub", e.target.value === "" ? 0 : parseFloat(e.target.value)) })), /* @__PURE__ */ React.createElement("td", { className: "num", "data-l": "Contrapartida" }, /* @__PURE__ */ React.createElement("input", { id: "cp-" + r.id, "aria-label": "Valor de contrapartida", type: "number", min: "0", step: "100", value: r.cp || "", onChange: (e) => upd(r.id, "cp", e.target.value === "" ? 0 : parseFloat(e.target.value)) })), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("button", { className: "x", type: "button", "aria-label": "Remover linha", onClick: () => del(r.id) }, "\xD7"))))), /* @__PURE__ */ React.createElement("tfoot", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { colSpan: "2" }, "Totais"), /* @__PURE__ */ React.createElement("td", { className: "num" }, brl(totSub)), /* @__PURE__ */ React.createElement("td", { className: "num" }, brl(totCp)), /* @__PURE__ */ React.createElement("td", null)), /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { colSpan: "2" }, "Total do projeto"), /* @__PURE__ */ React.createElement("td", { className: "num", colSpan: "2" }, brl(total)), /* @__PURE__ */ React.createElement("td", null))))), /* @__PURE__ */ React.createElement("div", { className: "btns" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", onClick: add }, "Adicionar linha"), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn ghost", onClick: clear }, "Limpar tabela")), /* @__PURE__ */ React.createElement("p", { className: "note" }, "Rubricas: a) di\xE1rias, b) passagens, c) material de consumo e software, d) terceiros, PI, consultoria e marketing, e) loca\xE7\xE3o de espa\xE7o ou incubadora, f) equipamentos, g) pr\xF3-labore, h) contabilidade. O que sai desta tabela precisa existir tamb\xE9m no formul\xE1rio do sistema.")));
+function OrcamentoInfo() {
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("section", { className: "facts", "aria-label": "Refer\xEAncia para R$ 80.000" }, /* @__PURE__ */ React.createElement("div", { className: "fact" }, /* @__PURE__ */ React.createElement("div", { className: "fact-l" }, "Subven\xE7\xE3o m\xE1xima"), /* @__PURE__ */ React.createElement("div", { className: "fact-v" }, brl(8e4)), /* @__PURE__ */ React.createElement("div", { className: "fact-s" }, "Acima disso a proposta \xE9 eliminada")), /* @__PURE__ */ React.createElement("div", { className: "fact" }, /* @__PURE__ */ React.createElement("div", { className: "fact-l" }, "Contrapartida m\xEDnima"), /* @__PURE__ */ React.createElement("div", { className: "fact-v" }, brl(4e3)), /* @__PURE__ */ React.createElement("div", { className: "fact-s" }, "5% de R$ 80.000, antes de cada parcela")), /* @__PURE__ */ React.createElement("div", { className: "fact" }, /* @__PURE__ */ React.createElement("div", { className: "fact-l" }, "Teto de pr\xF3-labore"), /* @__PURE__ */ React.createElement("div", { className: "fact-v" }, brl(25200)), /* @__PURE__ */ React.createElement("div", { className: "fact-s" }, "30% de R$ 84.000, se o total do projeto for subven\xE7\xE3o mais contrapartida")), /* @__PURE__ */ React.createElement("div", { className: "fact" }, /* @__PURE__ */ React.createElement("div", { className: "fact-l" }, "Bolsas CNPq"), /* @__PURE__ */ React.createElement("div", { className: "fact-v" }, "at\xE9 R$ 50.000"), /* @__PURE__ */ React.createElement("div", { className: "fact-s" }, "Fora do teto de R$ 80.000"))), /* @__PURE__ */ React.createElement("div", { className: "cols" }, /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, "Regras que mexem no or\xE7amento ", /* @__PURE__ */ React.createElement(Tag, { kind: "edital" })), /* @__PURE__ */ React.createElement("ul", { className: "plain" }, /* @__PURE__ */ React.createElement("li", null, "Contrapartida em dinheiro, gasta no projeto, depositada em conta exclusiva antes de cada parcela. ", /* @__PURE__ */ React.createElement(Ref, null, "5.3")), /* @__PURE__ */ React.createElement("li", null, "S\xF3 valem despesas feitas depois do Termo de Outorga e do recebimento da subven\xE7\xE3o. ", /* @__PURE__ */ React.createElement(Ref, null, "7.3")), /* @__PURE__ */ React.createElement("li", null, "Pr\xF3-labore: s\xF3 s\xF3cios da equipe, parcelas mensais iguais por at\xE9 12 meses. ", /* @__PURE__ */ React.createElement(Ref, null, "7.1 g")), /* @__PURE__ */ React.createElement("li", null, "S\xF3cio que recebe pr\xF3-labore n\xE3o pode receber bolsa CNPq. ", /* @__PURE__ */ React.createElement(Ref, null, "7.2")), /* @__PURE__ */ React.createElement("li", null, "Membro da equipe n\xE3o pode ser pago como prestador de servi\xE7o com recurso do projeto. ", /* @__PURE__ */ React.createElement(Ref, null, "3.1.3.1")), /* @__PURE__ */ React.createElement("li", null, "Item n\xE3o financi\xE1vel no or\xE7amento pode ser cortado antes da contrata\xE7\xE3o, e o valor sai da subven\xE7\xE3o. ", /* @__PURE__ */ React.createElement(Ref, null, "14.6")), /* @__PURE__ */ React.createElement("li", null, "Bolsas DTI, EV e SET seguem a Portaria CNPq 2.262/2025. ", /* @__PURE__ */ React.createElement(Ref, null, "6")), /* @__PURE__ */ React.createElement("li", null, 'O edital n\xE3o define "valor total do projeto" para o limite de 30%. Esta p\xE1gina usa subven\xE7\xE3o mais contrapartida. Confirme com a FAPEAL.'))), /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, "N\xE3o financi\xE1vel ", /* @__PURE__ */ React.createElement(Tag, { kind: "edital" })), /* @__PURE__ */ React.createElement("ul", { className: "plain" }, NAO_FIN.map((x, i) => /* @__PURE__ */ React.createElement("li", { key: i }, x))), /* @__PURE__ */ React.createElement("p", { className: "note" }, "Item 8.1."))));
 }
 function Organizacao() {
   const [copied, setCopied] = useState(false);
@@ -443,125 +409,15 @@ function Organizacao() {
 }
 const TAB_INFO = {
   resumo: ["In\xEDcio", "O essencial do edital, o que conferir antes de escrever e o que pode eliminar a proposta."],
+  tempo: ["Linha do tempo e atividades", "Tr\xEAs dias at\xE9 o envio, com as atividades de cada dia."],
   plano: ["Plano at\xE9 04/12", "Cinco blocos de trabalho, do primeiro dia ao envio."],
   cronograma: ["Datas oficiais", "Todo o cronograma do item 11, com a etapa atual em destaque."],
   documentos: ["Documentos", "O que enviar agora e o que reunir para a contrata\xE7\xE3o."],
-  anexos: ["Anexos e modelos", "Situa\xE7\xE3o dos anexos citados no edital e modelos de declara\xE7\xF5es e cartas para preencher e copiar."],
-  formulario: ["Formul\xE1rio da Fase 2", "Linha do tempo at\xE9 o envio e, em seguida, as perguntas Flash que alimentam os campos oficiais."],
-  informacoes: ["Informa\xE7\xF5es a levantar", "Onde est\xE1 a nota e o que reunir para cada campo."],
-  orcamento: ["Or\xE7amento", "Regras de aplica\xE7\xE3o dos recursos e um rascunho que confere os limites."],
-  organizacao: ["Organiza\xE7\xE3o", "Pastas, regras de trabalho e pap\xE9is da equipe."]
+  informacoes: ["Nota e crit\xE9rios", "Onde est\xE1 a nota e o que reunir para cada campo."],
+  orcamento: ["Regras do or\xE7amento", "Limites e regras do edital. O or\xE7amento em si \xE9 preenchido na aba Perguntas e campos."],
+  organizacao: ["Organiza\xE7\xE3o", "Pastas, regras de trabalho e pap\xE9is da equipe."],
+  perguntas: ["Perguntas e campos", "Responda as 20 Perguntas Flash e monte os campos do formul\xE1rio real do sistema."]
 };
-const ANEXOS = [
-  { t: "Edital FAPEAL n\xBA 06/2026, 2\xAA Retifica\xE7\xE3o", st: "ok", pill: "Em m\xE3os", d: "O PDF do edital, com 24 p\xE1ginas, datado de 23/10/2026. Vale sempre o edital em caso de diverg\xEAncia (22.8).", ref: "22.8" },
-  { t: "Anexo I: Termo de Outorga de Concess\xE3o da Subven\xE7\xE3o Econ\xF4mica", st: "warn", pill: "N\xE3o est\xE1 no PDF", d: "O item 14.10 cita este anexo, mas as 24 p\xE1ginas do edital terminam na assinatura, sem ele. O Termo \xE9 assinado na contrata\xE7\xE3o, at\xE9 26/05/2027. Pe\xE7a o modelo \xE0 FAPEAL pelo e-mail do programa.", ref: "14.10" },
-  { t: "Formul\xE1rio da Fase 2 (Projeto de Fomento)", st: "info", pill: "Dentro do sistema", d: "Fica no Sistema Centelha, com login. A aba Formul\xE1rio desta p\xE1gina espelha as dez abas do sistema, com as perguntas e os limites de caracteres, para voc\xEA redigir antes e colar depois.", ref: "4.3, 4.5" },
-  { t: "Modelo de recurso administrativo", st: "soon", pill: "No HelpDesk", d: "Dispon\xEDvel na plataforma de HelpDesk, na op\xE7\xE3o Recursos Administrativos, com assinatura digital gov.br. Um \xFAnico recurso por fase.", ref: "13.3" },
-  { t: "Formul\xE1rios-padr\xE3o de acompanhamento, altera\xE7\xE3o e presta\xE7\xE3o de contas", st: "soon", pill: "A FAPEAL envia", d: "Relat\xF3rios peri\xF3dicos, pedido de altera\xE7\xE3o ou remanejamento e Relat\xF3rio T\xE9cnico Final com Presta\xE7\xE3o de Contas. A FAPEAL disponibiliza durante ou ap\xF3s a contrata\xE7\xE3o, junto com o Manual de Presta\xE7\xE3o de Contas.", ref: "5.3.1, 16.1, 16.2.1, 17.3" },
-  { t: "Resolu\xE7\xE3o FAPEAL n\xBA 200/2023", st: "ok", pill: "Link no edital", d: "Define os valores de di\xE1rias para a rubrica de di\xE1rias do or\xE7amento.", ref: "7.1 a", href: "https://www.fapeal.br/wp-content/uploads/2023/04/Resolucao-Fapeal-200-2023.pdf", hl: "Abrir a resolu\xE7\xE3o" },
-  { t: "Portaria CNPq n\xBA 2.262, de 19/05/2025", st: "ok", pill: "Link no edital", d: "Requisitos das bolsas DTI, EV e SET, de at\xE9 R$ 50.000 por projeto.", ref: "6.3", href: "http://www.cnpq.br/web/guest/view/-/journal_content/56_INSTANCE_0oED/10157/25314", hl: "Abrir a portaria" }
-];
-const PFIELDS = [
-  ["nome", "Nome completo", "text"],
-  ["cpf", "CPF", "text"],
-  ["funcao", "Fun\xE7\xE3o na equipe", "text"],
-  ["projeto", "Nome do projeto (o mesmo da Fase 1)", "text"],
-  ["coordenador", "Coordenador do projeto", "text"],
-  ["empresa", "Empresa", "text"],
-  ["cnpj", "CNPJ", "text"],
-  ["horas", "Horas semanais", "number"],
-  ["cidade", "Cidade", "text"]
-];
-const TPL = [
-  {
-    id: "t1",
-    t: "Declara\xE7\xE3o individual de participa\xE7\xE3o e dedica\xE7\xE3o",
-    refs: "3.3.2, 3.1.1 j, 14.1 o",
-    quem: "Cada membro da equipe. As 20 horas semanais s\xE3o exigidas do proponente. Confirme no formul\xE1rio se valem para os demais.",
-    fn: (v) => [
-      "DECLARA\xC7\xC3O INDIVIDUAL DE PARTICIPA\xC7\xC3O E DEDICA\xC7\xC3O",
-      "",
-      "Eu, " + v.nome + ", CPF n\xBA " + v.cpf + ", declaro, para os fins do Edital FAPEAL n\xBA 06/2026 (Programa Centelha 3 Alagoas), que integro a equipe executora do projeto \u201C" + v.projeto + "\u201D, na fun\xE7\xE3o de " + v.funcao + ", e que disponho de, no m\xEDnimo, 20 (vinte) horas semanais para dedica\xE7\xE3o ao desenvolvimento do projeto.",
-      "",
-      "Declaro, ainda, que participo de apenas um projeto na Fase 2 do programa e que estou ciente de que a participa\xE7\xE3o em mais de uma proposta implica a desclassifica\xE7\xE3o de todas elas.",
-      "",
-      v.cidade + ", " + v.data + ".",
-      "",
-      "______________________________________",
-      v.nome
-    ].join("\n")
-  },
-  {
-    id: "t2",
-    t: "Declara\xE7\xE3o de inexist\xEAncia de v\xEDnculo e compromisso com o programa",
-    refs: "14.1 l",
-    quem: "Coordenador e cada integrante da equipe executora.",
-    fn: (v) => [
-      "DECLARA\xC7\xC3O DE INEXIST\xCANCIA DE V\xCDNCULO E DE COMPROMISSO COM O PROGRAMA",
-      "",
-      "Eu, " + v.nome + ", CPF n\xBA " + v.cpf + ", integrante da equipe executora do projeto \u201C" + v.projeto + "\u201D, declaro, para os fins do item 14.1 do Edital FAPEAL n\xBA 06/2026, que:",
-      "",
-      "1. n\xE3o possuo v\xEDnculo profissional ou de parentesco at\xE9 o terceiro grau com o MCTI, a Finep, o CNPq, a Funda\xE7\xE3o CERTI, a FAPEAL, a SECTI-AL, o SEBRAE-AL ou outras institui\xE7\xF5es parceiras estaduais respons\xE1veis pela execu\xE7\xE3o do edital;",
-      "2. n\xE3o possuo projeto aprovado em outro estado executor do Programa Centelha;",
-      "3. comprometo-me a participar das atividades promovidas pelo Programa Centelha e das reuni\xF5es solicitadas pela FAPEAL.",
-      "",
-      v.cidade + ", " + v.data + ".",
-      "",
-      "______________________________________",
-      v.nome
-    ].join("\n")
-  },
-  {
-    id: "t3",
-    t: "Declara\xE7\xE3o do respons\xE1vel legal sobre s\xF3cios em empresa de atividade afim",
-    refs: "14.1 k, 3.1.1 h",
-    quem: "Respons\xE1vel legal da empresa. Se a empresa ainda ser\xE1 aberta, assine depois da constitui\xE7\xE3o.",
-    fn: (v) => [
-      "DECLARA\xC7\xC3O DO RESPONS\xC1VEL LEGAL",
-      "",
-      "Eu, " + v.nome + ", CPF n\xBA " + v.cpf + ", representante legal da empresa " + v.empresa + ", CNPJ n\xBA " + v.cnpj + ", declaro, para os fins do item 14.1, al\xEDnea k, do Edital FAPEAL n\xBA 06/2026, que a empresa n\xE3o possui s\xF3cios com participa\xE7\xE3o em outra(s) empresa(s) de atividade afim ao projeto \u201C" + v.projeto + "\u201D.",
-      "",
-      v.cidade + ", " + v.data + ".",
-      "",
-      "______________________________________",
-      v.nome
-    ].join("\n")
-  },
-  {
-    id: "t4",
-    t: "Carta de anu\xEAncia de integrante da equipe",
-    refs: "14.1 m, 3.1.3 f",
-    quem: "Cada integrante da equipe executora, uma carta por pessoa.",
-    fn: (v) => [
-      "CARTA DE ANU\xCANCIA DE INTEGRANTE DA EQUIPE EXECUTORA",
-      "",
-      "Eu, " + v.nome + ", CPF n\xBA " + v.cpf + ", anuo com a minha participa\xE7\xE3o na equipe executora do projeto \u201C" + v.projeto + "\u201D, coordenado por " + v.coordenador + ", na fun\xE7\xE3o de " + v.funcao + ", com dedica\xE7\xE3o de " + v.horas + " horas semanais, no \xE2mbito do Edital FAPEAL n\xBA 06/2026 (Programa Centelha 3 Alagoas).",
-      "",
-      "Estou ciente das regras do edital e de que devo estar presente \xE0s visitas de acompanhamento t\xE9cnico e \xE0s reuni\xF5es de avalia\xE7\xE3o do projeto, quando convocado pela FAPEAL.",
-      "",
-      v.cidade + ", " + v.data + ".",
-      "",
-      "______________________________________",
-      v.nome
-    ].join("\n")
-  },
-  {
-    id: "t5",
-    t: "Carta de anu\xEAncia da institui\xE7\xE3o de v\xEDnculo (servidor p\xFAblico)",
-    refs: "14.1 n, 3.1.1.1",
-    quem: "S\xF3 se algu\xE9m da equipe for servidor p\xFAblico. Assinada pela institui\xE7\xE3o.",
-    fn: (v) => [
-      "CARTA DE ANU\xCANCIA DA INSTITUI\xC7\xC3O DE V\xCDNCULO",
-      "",
-      "A [INSTITUI\xC7\xC3O], CNPJ n\xBA [CNPJ DA INSTITUI\xC7\xC3O], por meio de seu representante legal, [NOME E CARGO DO REPRESENTANTE], anui com a participa\xE7\xE3o do(a) servidor(a) " + v.nome + ", CPF n\xBA " + v.cpf + ", matr\xEDcula [MATR\xCDCULA], na equipe executora do projeto \u201C" + v.projeto + "\u201D, no \xE2mbito do Edital FAPEAL n\xBA 06/2026 (Programa Centelha 3 Alagoas), observado o regimento interno desta institui\xE7\xE3o.",
-      "",
-      v.cidade + ", " + v.data + ".",
-      "",
-      "______________________________________",
-      "[NOME E CARGO DO REPRESENTANTE]"
-    ].join("\n")
-  }
-];
 function CopyBtn({ text, label, ghost }) {
   const [s, setS] = useState("");
   const click = () => {
@@ -576,17 +432,6 @@ function CopyBtn({ text, label, ghost }) {
     }
   };
   return /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn" + (ghost ? " ghost" : ""), onClick: click }, s === "ok" ? "Copiado" : s === "fail" ? "N\xE3o copiou. Selecione o texto" : label || "Copiar");
-}
-function budgetText(rows) {
-  const used = rows.filter((r) => r.sub || r.cp || r.desc);
-  const lines = used.map((r) => {
-    const rub = RUBRICAS.find((x) => x[0] === r.rub);
-    return "- (" + r.rub + ") " + (rub ? rub[1] : "") + " | " + (r.desc || "sem descri\xE7\xE3o") + " | subven\xE7\xE3o " + brl(r.sub) + " | contrapartida " + brl(r.cp);
-  });
-  const ts = used.reduce((a, r) => a + (Number(r.sub) || 0), 0);
-  const tc = used.reduce((a, r) => a + (Number(r.cp) || 0), 0);
-  lines.push("Total: subven\xE7\xE3o " + brl(ts) + " | contrapartida " + brl(tc));
-  return lines.join("\n");
 }
 function Progress() {
   const { checks } = useContext(Ctx);
@@ -634,7 +479,7 @@ function Hero() {
       <div className="hero-t">
         <div className="eyebrow">Edital FAPEAL nº 06/2026 · 2ª retificação de 23/10/2026</div>
         <h1>Centelha Alagoas, Fase 2: Projeto de Fomento</h1>
-        <p>Guia de preparação da proposta, da submissão à contratação: prazos, documentos, modelos e orçamento num só lugar.</p>
+        <p>Guia de preparação da proposta, da submissão à contratação: prazos, documentos, regras do orçamento e as perguntas do formulário num só lugar.</p>
         <Progress />
         <div className="btns">
           <button type="button" className="btn" onClick={() => go("plano")}>
@@ -743,272 +588,6 @@ function Resumo() {
   );
 }
 
-/* ===== Documentos: biblioteca + pré-visualização ===== */
-
-const MODEL_MAP = { da5: "t1", da6: "t1", db_k: "t3", db_l: "t2", db_m: "t4", db_n: "t5", db_o: "t1" };
-
-function ModelBtn({ id }) {
-  const { openDoc } = useContext(Ctx);
-  return (
-    <button
-      type="button"
-      className="mini"
-      onClick={(e) => {
-        e.preventDefault();
-        openDoc(MODEL_MAP[id] || "t1");
-      }}
-    >
-      Ver modelo
-    </button>
-  );
-}
-
-const CRONO_FISICO = [
-  ["Marco 1: protótipo funcional", [1, 2, 3, 4]],
-  ["Marco 2: testes com usuários", [4, 5, 6, 7]],
-  ["Marco 3: primeiros clientes pagantes", [7, 8, 9, 10]],
-  ["Marco 4: estrutura de operação", [9, 10, 11, 12]],
-  ["Prestação de contas e relatório final", [11, 12]]
-];
-
-function sheetCols(n) {
-  return Array.from({ length: n }, (_, i) => String.fromCharCode(65 + i));
-}
-
-function buildLibrary() {
-  const lib = [];
-  TPL.forEach((t) => lib.push({ id: t.id, kind: "doc", title: t.t, refs: t.refs, tag: "sugestao", pill: "Modelo", pillCls: "st-info", d: "Quem assina: " + t.quem }));
-  lib.push({ id: "s_orc", kind: "sheet", sheet: "orc", title: "Planilha de orçamento", refs: "5.3, 5.4, 7.1", tag: "sugestao", pill: "Planilha", pillCls: "st-info", d: "Mostra as linhas do seu rascunho da aba Orçamento, com subvenção, contrapartida e totais." });
-  lib.push({ id: "s_crono", kind: "sheet", sheet: "crono", title: "Cronograma físico de 12 meses", refs: "4.2.2 g", tag: "sugestao", pill: "Planilha", pillCls: "st-info", d: "Exemplo de como os marcos se distribuem pelos 12 meses de execução." });
-  ANEXOS.forEach((a, i) => lib.push({ id: "a" + i, kind: "ficha", title: a.t, refs: a.ref, tag: "edital", pill: a.pill, pillCls: "st-" + a.st, d: a.d, href: a.href, hl: a.hl }));
-  return lib;
-}
-
-function textToTsv(rows) {
-  return rows.map((r) => r.join("\t")).join("\n");
-}
-
-function Sheet({ cols, head, rows, foot, className }) {
-  const letters = sheetCols(cols);
-  return (
-    <div className="sheet-wrap scroll-x" tabIndex="0">
-      <table className={"sheet " + (className || "")}>
-        <thead>
-          <tr className="sheet-letters">
-            <th className="corner"></th>
-            {letters.map((l) => (
-              <th key={l}>{l}</th>
-            ))}
-          </tr>
-          <tr className="sheet-head">
-            <th className="rn">1</th>
-            {head.map((h, i) => (
-              <th key={i}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i}>
-              <th className="rn">{i + 2}</th>
-              {r.map((c, j) => {
-                const o = c && typeof c === "object" ? c : { v: c };
-                return (
-                  <td key={j} className={(o.num ? "num " : "") + (o.cls || "")}>
-                    {o.v}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-        {foot ? (
-          <tfoot>
-            <tr>
-              <th className="rn">{rows.length + 2}</th>
-              {foot.map((c, j) => (
-                <td key={j} className={typeof c === "object" ? "num" : ""}>
-                  {typeof c === "object" ? c.v : c}
-                </td>
-              ))}
-            </tr>
-          </tfoot>
-        ) : null}
-      </table>
-    </div>
-  );
-}
-
-function DocModal({ doc, onClose, p, setP, v, budget }) {
-  const closeRef = useRef(null);
-  useEffect(() => {
-    const prev = document.activeElement;
-    const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    if (closeRef.current) closeRef.current.focus();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-      try {
-        if (prev && prev.focus) prev.focus();
-      } catch (e) {}
-    };
-  }, []);
-
-  let body = null;
-  let copyText = "";
-  const isDoc = doc.kind === "doc";
-  if (isDoc) {
-    const t = TPL.find((x) => x.id === doc.id);
-    const text = t.fn(v);
-    copyText = text;
-    const lines = text.split("\n");
-    body = (
-      <div className="dm-grid">
-        <aside className="dm-side">
-          <h3>Preencher os campos</h3>
-          <p className="note">Os dados ficam só na sua tela e não são salvos.</p>
-          {PFIELDS.map((f) => (
-            <div className="fld-s" key={f[0]}>
-              <label htmlFor={"dm-" + f[0]}>{f[1]}</label>
-              <input id={"dm-" + f[0]} type={f[2]} inputMode={f[0] === "cpf" || f[0] === "cnpj" ? "numeric" : undefined} autoComplete="off" value={p[f[0]] || ""} onChange={(e) => setP(Object.assign({}, p, { [f[0]]: e.target.value }))} />
-            </div>
-          ))}
-        </aside>
-        <div className="dm-canvas">
-          <article className="paper" aria-label={"Pré-visualização: " + doc.title}>
-            {lines.map((ln, i) =>
-              i === 0 ? (
-                <h4 className="paper-title" key={i}>
-                  {ln}
-                </h4>
-              ) : ln === "" ? (
-                <div className="paper-gap" key={i} />
-              ) : /^_{5,}/.test(ln) ? (
-                <div className="paper-sign" key={i} />
-              ) : (
-                <p key={i}>{ln}</p>
-              )
-            )}
-          </article>
-        </div>
-      </div>
-    );
-  } else if (doc.sheet === "orc") {
-    const used = budget.filter((r) => r.sub || r.cp || r.desc);
-    const ts = used.reduce((a, r) => a + (Number(r.sub) || 0), 0);
-    const tc = used.reduce((a, r) => a + (Number(r.cp) || 0), 0);
-    const rows = used.map((r) => {
-      const rub = RUBRICAS.find((x) => x[0] === r.rub);
-      return [r.rub, rub ? rub[1] : "", r.desc || "sem descrição", { v: brl(r.sub), num: true }, { v: brl(r.cp), num: true }, { v: brl((Number(r.sub) || 0) + (Number(r.cp) || 0)), num: true }];
-    });
-    copyText = textToTsv([["Rubrica", "Descrição da rubrica", "Item", "Subvenção", "Contrapartida", "Total"]].concat(rows.map((r) => r.map((c) => (typeof c === "object" ? c.v : c))), [["", "", "Total", brl(ts), brl(tc), brl(ts + tc)]]));
-    body = (
-      <div className="dm-sheet">
-        <p className="note">Mostra o rascunho da aba Orçamento. Para alterar valores, volte à aba Orçamento.{budget.some((r) => r.ex) ? " As linhas atuais são exemplos." : ""}</p>
-        <Sheet cols={6} head={["Rubrica", "Descrição da rubrica", "Item", "Subvenção", "Contrapartida", "Total"]} rows={rows} foot={["", "", "Total", { v: brl(ts) }, { v: brl(tc) }, { v: brl(ts + tc) }]} />
-      </div>
-    );
-  } else if (doc.sheet === "crono") {
-    const months = Array.from({ length: 12 }, (_, i) => "M" + (i + 1));
-    const rows = CRONO_FISICO.map((r) => [r[0]].concat(months.map((_, i) => ({ v: r[1].indexOf(i + 1) >= 0 ? "■" : "", cls: r[1].indexOf(i + 1) >= 0 ? "on" : "" }))));
-    copyText = textToTsv([["Atividade"].concat(months)].concat(CRONO_FISICO.map((r) => [r[0]].concat(months.map((_, i) => (r[1].indexOf(i + 1) >= 0 ? "x" : ""))))));
-    body = (
-      <div className="dm-sheet">
-        <p className="note">Exemplo ilustrativo. Os marcos reais saem do seu campo g do formulário, com as atividades distribuídas nos 12 meses de execução.</p>
-        <Sheet cols={13} head={["Atividade"].concat(months)} rows={rows} className="crono" />
-      </div>
-    );
-  } else {
-    copyText = [doc.title, "", doc.d, "", "Referência: item " + doc.refs].join("\n");
-    body = (
-      <div className="dm-canvas">
-        <article className="paper" aria-label={"Ficha: " + doc.title}>
-          <h4 className="paper-title">{doc.title}</h4>
-          <p>
-            <span className={"pill " + doc.pillCls}>{doc.pill}</span>
-          </p>
-          <p>{doc.d}</p>
-          <p>
-            Referência no edital: <Ref>{doc.refs}</Ref>
-          </p>
-          {doc.href ? (
-            <p>
-              <a className="linkbtn" href={doc.href} target="_blank" rel="noreferrer">
-                {doc.hl}
-              </a>
-            </p>
-          ) : null}
-        </article>
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className="dm-overlay"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="dm" role="dialog" aria-modal="true" aria-label={doc.title}>
-        <header className="dm-bar">
-          <span className={"dm-ico " + (doc.kind === "sheet" ? "is-sheet" : "is-doc")} aria-hidden="true" />
-          <div className="dm-title">
-            <strong>{doc.title}</strong>
-            <span>{doc.kind === "sheet" ? "Planilha" : doc.kind === "doc" ? "Documento" : "Ficha do anexo"} · pré-visualização</span>
-          </div>
-          <CopyBtn text={copyText} label={doc.kind === "sheet" ? "Copiar tabela" : "Copiar texto"} ghost />
-          <button type="button" className="btn" ref={closeRef} onClick={onClose}>
-            Fechar
-          </button>
-        </header>
-        {body}
-      </div>
-    </div>
-  );
-}
-
-function Anexos() {
-  const { openDoc } = useContext(Ctx);
-  const lib = useMemo(buildLibrary, []);
-  const groups = [
-    ["Modelos de declarações e cartas", "Clique para abrir a pré-visualização, preencher os campos e copiar.", lib.filter((x) => x.kind === "doc")],
-    ["Planilhas", "Orçamento e cronograma físico, no formato de planilha.", lib.filter((x) => x.kind === "sheet")],
-    ["Anexos e formulários do edital", "Situação de cada anexo citado no edital.", lib.filter((x) => x.kind === "ficha")]
-  ];
-  return (
-    <>
-      <p className="lede wide">
-        Cada item abre numa pré-visualização, como um documento ou uma planilha. Se a FAPEAL ou o sistema oferecer um modelo próprio, use o oficial.
-      </p>
-      {groups.map((g) => (
-        <section className="card" key={g[0]}>
-          <h2>{g[0]}</h2>
-          <p className="lede">{g[1]}</p>
-          <div className="lib scroll-row">
-            {g[2].map((x) => (
-              <button type="button" className="libcard" key={x.id} onClick={() => openDoc(x.id)}>
-                <span className={"dm-ico " + (x.kind === "sheet" ? "is-sheet" : "is-doc")} aria-hidden="true" />
-                <span className="libcard-t">{x.title}</span>
-                <span className="libcard-m">
-                  <span className={"pill " + x.pillCls}>{x.pill}</span>
-                  <Ref>{x.refs}</Ref>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
-    </>
-  );
-}
-
-/* ===== Estrutura: navbar no topo + corpo ===== */
-
 function downloadJson(obj, name) {
   const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -1024,11 +603,10 @@ function downloadJson(obj, name) {
 function App() {
   const initial = useMemo(loadStore, []);
   const [checks, setChecks] = useState(initial.checks || {});
-  const [budget, setBudget] = useState(initial.budget || EX_BUDGET);
+  const [orc, setOrc] = useState(initial.orc || ORC_INICIAL());
+  const [crono, setCrono] = useState(initial.crono || CRONO_INICIAL());
   const [flash, setFlash] = useState(initial.flash || {});
   const [fields, setFields] = useState(initial.fields || {});
-  const [p, setP] = useState({ cidade: "Maceió", horas: "20" });
-  const [doc, setDoc] = useState(null);
   const [menu, setMenu] = useState(false);
   const [askReset, setAskReset] = useState(false);
   const [msg, setMsg] = useState("");
@@ -1037,7 +615,8 @@ function App() {
 
   const readHash = () => {
     const hs = (location.hash || "").replace("#", "");
-    return TABS.some((t) => t[0] === hs) ? hs : "resumo";
+    if (hs === "formulario") return PERGUNTAS;
+    return ROUTES.indexOf(hs) > -1 ? hs : "resumo";
   };
   const [tab, setTab] = useState(readHash);
   useEffect(() => {
@@ -1051,8 +630,8 @@ function App() {
     return () => window.removeEventListener("hashchange", f);
   }, []);
   useEffect(() => {
-    saveStore({ checks, budget, flash, fields });
-  }, [checks, budget, flash, fields]);
+    saveStore({ checks, orc, crono, flash, fields });
+  }, [checks, orc, crono, flash, fields]);
   useEffect(() => {
     try {
       const el = document.getElementById("tab-" + tab);
@@ -1092,14 +671,10 @@ function App() {
     }
   };
   const toggle = (id) => setChecks((c) => Object.assign({}, c, { [id]: !c[id] }));
-  const openDoc = (id) => {
-    const d = buildLibrary().find((x) => x.id === id);
-    if (d) setDoc(d);
-  };
-
   const resetAll = () => {
     setChecks({});
-    setBudget(EX_BUDGET);
+    setOrc(ORC_INICIAL());
+    setCrono(CRONO_INICIAL());
     setFlash({});
     setFields({});
     setAskReset(false);
@@ -1110,7 +685,7 @@ function App() {
     setMsg("Página redefinida.");
   };
   const exportAll = () => {
-    downloadJson({ app: "centelha-al-fase2", v: 2, checks, budget, flash, fields }, "centelha-progresso.json");
+    downloadJson({ app: "centelha-al-fase2", v: 3, checks, orc, crono, flash, fields }, "centelha-progresso.json");
     setMenu(false);
     setMsg("Progresso exportado.");
   };
@@ -1124,7 +699,8 @@ function App() {
         const o = JSON.parse(String(rd.result));
         if (!o || o.app !== "centelha-al-fase2" || typeof o.checks !== "object") throw new Error("formato");
         setChecks(o.checks || {});
-        if (Array.isArray(o.budget)) setBudget(o.budget);
+        if (Array.isArray(o.orc)) setOrc(o.orc);
+        if (Array.isArray(o.crono) && o.crono.length) setCrono(o.crono);
         if (o.flash && typeof o.flash === "object") setFlash(o.flash);
         if (o.fields && typeof o.fields === "object") setFields(o.fields);
         setMsg("Progresso importado.");
@@ -1141,23 +717,10 @@ function App() {
     return () => clearTimeout(t);
   }, [msg]);
 
-  const val = (x, l) => (x && String(x).trim() ? String(x).trim() : "[" + l + "]");
-  const v = {
-    nome: val(p.nome, "NOME"),
-    cpf: val(p.cpf, "CPF"),
-    funcao: val(p.funcao, "FUNÇÃO"),
-    projeto: val(p.projeto, "NOME DO PROJETO"),
-    coordenador: val(p.coordenador, "COORDENADOR"),
-    empresa: val(p.empresa, "EMPRESA"),
-    cnpj: val(p.cnpj, "CNPJ"),
-    horas: val(p.horas, "HORAS"),
-    cidade: val(p.cidade, "CIDADE"),
-    data: new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })
-  };
-
   const head = TAB_INFO[tab];
+  const isPerg = tab === PERGUNTAS;
   return (
-    <Ctx.Provider value={{ checks, toggle, go, openDoc }}>
+    <Ctx.Provider value={{ checks, toggle, go }}>
       <a className="skip" href="#conteudo">
         Ir para o conteúdo
       </a>
@@ -1169,12 +732,13 @@ function App() {
             <span>Fase 2 · Projeto de Fomento</span>
           </span>
         </a>
-        <nav className="tb-nav scroll-x" aria-label="Seções">
-          {TABS.map((t) => (
-            <a key={t[0]} id={"tab-" + t[0]} href={"#" + t[0]} aria-current={tab === t[0] ? "page" : undefined} className={tab === t[0] ? "on" : ""} onClick={(e) => { e.preventDefault(); go(t[0]); }}>
-              {t[1]}
-            </a>
-          ))}
+        <nav className="tb-nav tb-main" aria-label="Áreas">
+          <a href="#resumo" aria-current={!isPerg ? "page" : undefined} className={!isPerg ? "on" : ""} onClick={(e) => { e.preventDefault(); go(isPerg ? "resumo" : tab); }}>
+            Informações
+          </a>
+          <a href="#perguntas" aria-current={isPerg ? "page" : undefined} className={isPerg ? "on" : ""} onClick={(e) => { e.preventDefault(); go(PERGUNTAS); }}>
+            Perguntas e campos
+          </a>
         </nav>
         <div className="tb-menu" ref={menuRef}>
           <button type="button" className="btn ghost" aria-haspopup="true" aria-expanded={menu} onClick={() => setMenu(!menu)}>
@@ -1210,6 +774,16 @@ function App() {
         </div>
       </header>
 
+      {!isPerg ? (
+        <nav className="subnav scroll-x" aria-label="Seções de informações">
+          {TABS.map((t) => (
+            <a key={t[0]} id={"tab-" + t[0]} href={"#" + t[0]} aria-current={tab === t[0] ? "page" : undefined} className={tab === t[0] ? "on" : ""} onClick={(e) => { e.preventDefault(); go(t[0]); }}>
+              {t[1]}
+            </a>
+          ))}
+        </nav>
+      ) : null}
+
       <div className="shell">
         {tab === "resumo" ? (
           <Hero />
@@ -1230,17 +804,16 @@ function App() {
           {tab === "plano" && <Plano />}
           {tab === "cronograma" && <Cronograma />}
           {tab === "documentos" && <Documentos />}
-          {tab === "anexos" && <Anexos />}
-          {tab === "formulario" && <Respostas Ctx={Ctx} Check={Check} Tag={Tag} CopyBtn={CopyBtn} flash={flash} setFlash={setFlash} fields={fields} setFields={setFields} />}
+          {tab === "tempo" && <Timeline Check={Check} Tag={Tag} checks={checks} go={go} />}
           {tab === "informacoes" && <Informacoes />}
-          {tab === "orcamento" && <Orcamento budget={budget} setBudget={setBudget} />}
+          {tab === "orcamento" && <OrcamentoInfo />}
+          {tab === PERGUNTAS && <Respostas Ctx={Ctx} CopyBtn={CopyBtn} flash={flash} setFlash={setFlash} fields={fields} setFields={setFields} plan={{ orc, setOrc, crono, setCrono }} />}
           {tab === "organizacao" && <Organizacao />}
         </main>
         <footer className="foot">
           Fonte: Edital FAPEAL nº 06/2026, Programa Centelha 3 Alagoas, 2ª retificação (23/10/2026). Os números entre parênteses são itens do edital. Em caso de divergência, vale o edital (22.8). Material de apoio independente, sem vínculo com a FAPEAL ou com o Programa Centelha.
         </footer>
       </div>
-      {doc ? <DocModal doc={doc} onClose={() => setDoc(null)} p={p} setP={setP} v={v} budget={budget} /> : null}
       <div className="toast" role="status" aria-live="polite">
         {msg}
       </div>

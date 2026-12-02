@@ -7,8 +7,8 @@ Material independente, sem vínculo com a FAPEAL ou com o Programa Centelha. Em 
 ## O que tem
 
 - Início com contagem regressiva, progresso, próximo passo e resumo do programa
-- Plano de trabalho, datas oficiais, documentos, formulário, informações a levantar, orçamento e organização
-- Biblioteca de modelos com pré-visualização (declarações, cartas e planilhas)
+- Área Informações: linha do tempo e atividades, plano de trabalho, datas oficiais, documentos, nota e critérios, regras do orçamento e organização
+- Área Perguntas e campos: 20 Perguntas Flash que alimentam os campos do formulário do sistema, com limites de caracteres, cronograma físico e orçamento
 - Marcações salvas no navegador, com exportação e importação em arquivo
 
 ## Rodar localmente
