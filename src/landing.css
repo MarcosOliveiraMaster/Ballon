@@ -149,3 +149,7 @@ input[aria-invalid="true"] { border-color: var(--crit); }
 .oi .btn { margin-top: 10px; min-height: 40px; }
 .budget.tot td, .budget.tot th { padding: 8px 10px; }
 @media (max-width: 720px) { .budget.tot { font-size: 13px; } }
+
+.savebar { margin: 0 0 14px; padding: 9px 14px; border-radius: 12px; font-size: 14px; }
+.savebar.ok { background: var(--ok-soft, rgba(220, 252, 231, .6)); color: #14532d; border: 1px solid rgba(22, 101, 52, .3); }
+.savebar.bad { background: var(--crit-soft); color: var(--crit); border: 1px solid rgba(180, 35, 24, .35); }

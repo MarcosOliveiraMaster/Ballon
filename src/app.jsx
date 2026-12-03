@@ -3,10 +3,23 @@ import Respostas, { Timeline } from "./respostas.jsx";
 import { CRONO_INICIAL, ORC_INICIAL } from "./planos.jsx";
 import { TL_IDS } from "./respostas-data.js";
 
-const STORE_KEY = "centelha-al-fase2-v2";
+/* O localStorage é por domínio, não por pasta: as cópias do guia no mesmo domínio (github.io)
+   precisam de chaves separadas, senão uma sobrescreve as respostas da outra. */
+const LEGACY_KEY = "centelha-al-fase2-v2";
+const SLUG = (() => {
+  try {
+    return (location.pathname.split("/").filter(Boolean)[0] || "local").replace(/\.html?$/i, "").toLowerCase();
+  } catch (e) {
+    return "local";
+  }
+})();
+const STORE_KEY = LEGACY_KEY + ":" + SLUG;
 function loadStore() {
   try {
-    return JSON.parse(localStorage.getItem(STORE_KEY)) || {};
+    let raw = localStorage.getItem(STORE_KEY);
+    /* o repositório original (agora Ballon) herda o que já estava salvo na chave antiga */
+    if (raw === null && SLUG === "ballon") raw = localStorage.getItem(LEGACY_KEY);
+    return JSON.parse(raw) || {};
   } catch (e) {
     return {};
   }
@@ -14,7 +27,9 @@ function loadStore() {
 function saveStore(s) {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(s));
+    return true;
   } catch (e) {
+    return false;
   }
 }
 const brl = (n) => (Number(n) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -600,6 +615,16 @@ function downloadJson(obj, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function SaveBar({ saved }) {
+  if (!saved) return null;
+  const hh = saved.at.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return saved.ok ? (
+    <p className="savebar ok" role="status">Tudo o que você escreve é salvo automaticamente neste navegador. Último salvamento às {hh}.</p>
+  ) : (
+    <p className="savebar bad" role="alert">Este navegador bloqueou o salvamento (modo privado ou armazenamento desativado). Use Opções, Exportar progresso para não perder o que escreveu.</p>
+  );
+}
+
 function App() {
   const initial = useMemo(loadStore, []);
   const [checks, setChecks] = useState(initial.checks || {});
@@ -610,6 +635,7 @@ function App() {
   const [menu, setMenu] = useState(false);
   const [askReset, setAskReset] = useState(false);
   const [msg, setMsg] = useState("");
+  const [saved, setSaved] = useState(null);
   const menuRef = useRef(null);
   const fileRef = useRef(null);
 
@@ -630,7 +656,8 @@ function App() {
     return () => window.removeEventListener("hashchange", f);
   }, []);
   useEffect(() => {
-    saveStore({ checks, orc, crono, flash, fields });
+    const ok = saveStore({ checks, orc, crono, flash, fields });
+    setSaved({ ok, at: new Date() });
   }, [checks, orc, crono, flash, fields]);
   useEffect(() => {
     try {
@@ -807,6 +834,7 @@ function App() {
           {tab === "tempo" && <Timeline Check={Check} Tag={Tag} checks={checks} go={go} />}
           {tab === "informacoes" && <Informacoes />}
           {tab === "orcamento" && <OrcamentoInfo />}
+          {tab === PERGUNTAS && <SaveBar saved={saved} />}
           {tab === PERGUNTAS && <Respostas Ctx={Ctx} CopyBtn={CopyBtn} flash={flash} setFlash={setFlash} fields={fields} setFields={setFields} plan={{ orc, setOrc, crono, setCrono }} />}
           {tab === "organizacao" && <Organizacao />}
         </main>
